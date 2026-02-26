@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.egg-info/
+build/
+dist/
+.Python
+
+# Virtual envs
+.venv/
+venv/
+ENV/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Data (do not commit large/raw datasets)
+creditcard.csv
+
+# Model / artifacts
+*.pkl
+*.joblib
+*.onnx
+*.h5
+
+# Plots / exports (optional)
+*.png
+*.pdf
