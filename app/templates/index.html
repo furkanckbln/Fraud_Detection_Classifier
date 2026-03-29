@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fraud Detection API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-base:       #0d0f14;
+      --bg-surface:    #13161e;
+      --bg-elevated:   #1a1e28;
+      --bg-input:      #1e2330;
+      --border:        #272c3a;
+      --border-focus:  #3b82f6;
+      --text-primary:  #e8eaf0;
+      --text-secondary:#8892a4;
+      --text-muted:    #4b5468;
+      --accent:        #3b82f6;
+      --accent-hover:  #2563eb;
+      --low:           #22c55e;
+      --low-bg:        #052e16;
+      --medium:        #eab308;
+      --medium-bg:     #1c1a00;
+      --high:          #ef4444;
+      --high-bg:       #2d0a0a;
+      --radius:        10px;
+      --radius-sm:     6px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    header {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0 14px;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--text-primary);
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .header-badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: #052e16;
+      color: var(--low);
+      border: 1px solid #14532d;
+      letter-spacing: 0.3px;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      padding: 0;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px 10px 0;
+      margin-right: 24px;
+      border-right: 1px solid var(--border);
+    }
+
+    .stat-item:last-child {
+      border-right: none;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── MAIN LAYOUT ─────────────────────────────── */
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      padding: 24px 32px;
+      max-width: 1280px;
+      margin: 0 auto;
+      min-height: calc(100vh - 105px);
+    }
+
+    /* ── PANELS ──────────────────────────────────── */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.1px;
+    }
+
+    .panel-tag {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── FORM ────────────────────────────────────── */
+    .form-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      max-height: calc(100vh - 200px);
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group-title {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-row-single {
+      margin-bottom: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.2px;
+    }
+
+    input[type="number"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      padding: 7px 10px;
+      width: 100%;
+      transition: border-color 0.15s, background 0.15s;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus {
+      border-color: var(--border-focus);
+      background: #1a2035;
+    }
+
+    .v-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    /* ── QUICK FILL BUTTONS ──────────────────────── */
+    .quick-fill {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-quick {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-quick:hover { background: #222736; border-color: #3a4055; color: var(--text-primary); }
+
+    .btn-quick-normal { border-color: #1a3a1a; color: var(--low); }
+    .btn-quick-normal:hover { background: #0a1f0a; border-color: var(--low); color: var(--low); }
+
+    .btn-quick-fraud { border-color: #3a1a1a; color: var(--high); }
+    .btn-quick-fraud:hover { background: #1f0a0a; border-color: var(--high); color: var(--high); }
+
+    /* ── SUBMIT ──────────────────────────────────── */
+    .form-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: -0.1px;
+    }
+
+    .btn-submit:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-submit:active:not(:disabled) { transform: scale(0.99); }
+    .btn-submit:disabled { background: #1e2d4a; color: #3b5280; cursor: not-allowed; }
+
+    /* ── RESULT PANEL ────────────────────────────── */
+    .result-body {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      min-height: 420px;
+    }
+
+    /* idle state */
+    .result-idle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      gap: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 360px;
+    }
+
+    .idle-icon {
+      font-size: 48px;
+      opacity: 0.3;
+      margin-bottom: 8px;
+    }
+
+    .idle-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .idle-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    /* loading */
+    .result-loading {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      gap: 14px;
+      color: var(--text-secondary);
+      min-height: 360px;
+    }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* result content */
+    .result-content {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* verdict banner */
+    .verdict {
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .verdict-legit {
+      background: linear-gradient(135deg, #052e16, #0a1a0a);
+      border: 1px solid #14532d;
+    }
+
+    .verdict-fraud {
+      background: linear-gradient(135deg, #2d0a0a, #1a0505);
+      border: 1px solid #7f1d1d;
+    }
+
+    .verdict-left { display: flex; flex-direction: column; gap: 4px; }
+
+    .verdict-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+
+    .verdict-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .verdict-legit .verdict-value { color: var(--low); }
+    .verdict-fraud .verdict-value { color: var(--high); }
+
+    .verdict-icon { font-size: 40px; opacity: 0.8; }
+
+    /* metrics grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+
+    .metric-value {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    /* gauge */
+    .gauge-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .gauge-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      min-width: 4px;
+    }
+
+    .gauge-fill-low    { background: linear-gradient(90deg, #15803d, var(--low)); }
+    .gauge-fill-medium { background: linear-gradient(90deg, #a16207, var(--medium)); }
+    .gauge-fill-high   { background: linear-gradient(90deg, #b91c1c, var(--high)); }
+
+    /* risk badge */
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .risk-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .risk-LOW    { background: var(--low-bg);    color: var(--low);    border: 1px solid #14532d; }
+    .risk-MEDIUM { background: var(--medium-bg); color: var(--medium); border: 1px solid #3f3000; }
+    .risk-HIGH   { background: var(--high-bg);   color: var(--high);   border: 1px solid #7f1d1d; }
+
+    .risk-dot-LOW    { background: var(--low); }
+    .risk-dot-MEDIUM { background: var(--medium); }
+    .risk-dot-HIGH   { background: var(--high); }
+
+    /* threshold info */
+    .threshold-info {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .threshold-icon { font-size: 20px; opacity: 0.7; }
+
+    .threshold-text { flex: 1; }
+
+    .threshold-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .threshold-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* error */
+    .result-error {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+      min-height: 360px;
+    }
+
+    .error-icon { font-size: 36px; }
+
+    .error-title { font-size: 14px; font-weight: 600; color: var(--high); }
+
+    .error-message { font-size: 12px; color: var(--text-muted); max-width: 320px; }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3a4055; }
+
+    /* transitions */
+    .fade-in {
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────── -->
+<header>
+  <div class="header-top">
+    <div class="header-brand">
+      <div class="brand-icon">🛡️</div>
+      <div>
+        <div class="brand-title">Fraud Detection API</div>
+        <div class="brand-subtitle">XGBoost · Real-time Scoring</div>
+      </div>
+    </div>
+    <span class="header-badge">● Live</span>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-label">ROC-AUC</span>
+      <span class="stat-value">0.981</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">PR-AUC</span>
+      <span class="stat-value">0.881</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Recall</span>
+      <span class="stat-value">87%</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Threshold</span>
+      <span class="stat-value">0.20</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Features</span>
+      <span class="stat-value">30</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── MAIN ────────────────────────────────────────── -->
+<div class="layout">
+
+  <!-- LEFT: Input Form -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Transaction Input</span>
+      <span class="panel-tag">30 features</span>
+    </div>
+
+    <form id="predict-form" class="form-body" autocomplete="off">
+
+      <div class="field-group">
+        <div class="field-group-title">Transaction Details</div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-Time">Time (s)</label>
+            <input type="number" id="f-Time" name="Time" step="any" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="f-Amount">Amount ($)</label>
+            <input type="number" id="f-Amount" name="Amount" step="any" min="0" placeholder="0.00" />
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-group-title">PCA Components V1 – V28</div>
+        <div class="v-grid" id="v-fields"></div>
+      </div>
+
+    </form>
+
+    <div class="quick-fill">
+      <button type="button" class="btn-quick btn-quick-normal" onclick="fillNormal()">
+        ✓ Normal Transaction
+      </button>
+      <button type="button" class="btn-quick btn-quick-fraud" onclick="fillFraud()">
+        ✗ Fraud Transaction
+      </button>
+    </div>
+
+    <div class="form-footer">
+      <button type="submit" form="predict-form" class="btn-submit" id="submit-btn">
+        <span id="btn-text">Analyze Transaction</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- RIGHT: Result -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">Prediction Result</span>
+      <span class="panel-tag" id="result-tag">Awaiting Input</span>
+    </div>
+
+    <div class="result-body">
+
+      <!-- Idle -->
+      <div class="result-idle" id="state-idle">
+        <div class="idle-icon">🔍</div>
+        <div class="idle-title">No prediction yet</div>
+        <div class="idle-sub">Fill in the transaction fields and click Analyze</div>
+      </div>
+
+      <!-- Loading -->
+      <div class="result-loading" id="state-loading">
+        <div class="spinner"></div>
+        <span style="color:var(--text-secondary);font-size:13px;">Scoring transaction…</span>
+      </div>
+
+      <!-- Error -->
+      <div class="result-error" id="state-error">
+        <div class="error-icon">⚠️</div>
+        <div class="error-title">Request Failed</div>
+        <div class="error-message" id="error-message">Unable to reach the prediction endpoint.</div>
+      </div>
+
+      <!-- Result content -->
+      <div class="result-content" id="state-result">
+
+        <!-- Verdict banner -->
+        <div class="verdict" id="verdict-banner">
+          <div class="verdict-left">
+            <div class="verdict-label">Verdict</div>
+            <div class="verdict-value" id="verdict-text">—</div>
+          </div>
+          <div class="verdict-icon" id="verdict-icon">—</div>
+        </div>
+
+        <!-- Metrics grid -->
+        <div class="metrics-grid">
+
+          <!-- Fraud probability -->
+          <div class="metric-card">
+            <div class="metric-label">Fraud Probability</div>
+            <div class="metric-value" id="metric-prob" style="color:var(--text-primary)">—</div>
+            <div class="gauge-track">
+              <div class="gauge-fill" id="gauge-fill" style="width:0%"></div>
+            </div>
+          </div>
+
+          <!-- Risk level -->
+          <div class="metric-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div class="metric-label">Risk Level</div>
+            <div id="risk-badge-wrap" style="margin-top:4px;">
+              <span class="risk-badge risk-LOW" id="risk-badge">
+                <span class="risk-dot risk-dot-LOW" id="risk-dot"></span>
+                <span id="risk-text">—</span>
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Threshold info -->
+        <div class="threshold-info">
+          <div class="threshold-icon">⚖️</div>
+          <div class="threshold-text">
+            <div class="threshold-title">Classification Threshold</div>
+            <div class="threshold-desc" id="threshold-desc">
+              Decision boundary: <strong id="threshold-val">0.20</strong> —
+              Optimized for precision-recall tradeoff on creditcard.csv.
+              Probabilities ≥ threshold are flagged as fraud.
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /result-content -->
+    </div><!-- /result-body -->
+  </div><!-- /right panel -->
+
+</div><!-- /layout -->
+
+<script>
+  // ── Data ─────────────────────────────────────────
+  const NORMAL = {
+    Time: 0, Amount: 149.62,
+    V1: -1.3598, V2: -0.0728, V3: 2.5363, V4: 1.3782, V5: -0.3383,
+    V6: 0.4624,  V7: 0.2396,  V8: 0.0987, V9: 0.3638, V10: 0.0908,
+    V11: -0.5516, V12: -0.6178, V13: -0.9914, V14: -0.3112, V15: 1.4682,
+    V16: -0.4704, V17: 0.2080,  V18: 0.0258,  V19: 0.4040,  V20: 0.2514,
+    V21: -0.0183, V22: 0.2778,  V23: -0.1105,  V24: 0.0669,  V25: 0.1285,
+    V26: -0.1891, V27: 0.1336,  V28: -0.0211,
+  };
+
+  const FRAUD = {
+    Time: 406, Amount: 0,
+    V1: -2.3122, V2: 1.9519,  V3: -1.6096, V4: 3.9979,  V5: -0.5220,
+    V6: -1.4265, V7: -2.5374, V8: 1.3913,  V9: -2.7700, V10: -2.7722,
+    V11: 3.2020,  V12: -2.8992, V13: -0.5955, V14: -4.2890, V15: 0.3898,
+    V16: -1.1407, V17: -2.8304, V18: -0.0168, V19: 0.4165,  V20: 0.1260,
+    V21: 0.5176,  V22: -0.0357, V23: -0.4655, V24: -0.2196, V25: -0.1677,
+    V26: -0.2723, V27: 0.1144,  V28: -0.1830,
+  };
+
+  // ── Build V-fields ────────────────────────────────
+  const vGrid = document.getElementById('v-fields');
+  for (let i = 1; i <= 28; i++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    wrap.innerHTML = `
+      <label for="f-V${i}">V${i}</label>
+      <input type="number" id="f-V${i}" name="V${i}" step="any" />
+    `;
+    vGrid.appendChild(wrap);
+  }
+
+  // ── Fill helpers ──────────────────────────────────
+  function fillForm(data) {
+    for (const [key, val] of Object.entries(data)) {
+      const el = document.getElementById(`f-${key}`);
+      if (el) el.value = val;
+    }
+  }
+
+  function fillNormal() { fillForm(NORMAL); }
+  function fillFraud()  { fillForm(FRAUD);  }
+
+  // ── State helpers ─────────────────────────────────
+  function showState(name) {
+    ['idle', 'loading', 'error', 'result'].forEach(s => {
+      const el = document.getElementById(`state-${s}`);
+      el.style.display = (s === name)
+        ? (s === 'result' ? 'flex' : s === 'loading' ? 'flex' : s === 'error' ? 'flex' : 'flex')
+        : 'none';
+    });
+  }
+
+  // ── Render result ─────────────────────────────────
+  function renderResult(data) {
+    const prob    = data.fraud_probability;
+    const risk    = data.risk_level;
+    const isFraud = data.is_fraud;
+    const thresh  = data.threshold;
+
+    // verdict
+    const banner = document.getElementById('verdict-banner');
+    banner.className = `verdict ${isFraud ? 'verdict-fraud' : 'verdict-legit'}`;
+    document.getElementById('verdict-text').textContent = isFraud ? 'FRAUDULENT' : 'LEGITIMATE';
+    document.getElementById('verdict-icon').textContent = isFraud ? '🚨' : '✅';
+
+    // probability
+    const pct = (prob * 100).toFixed(2);
+    document.getElementById('metric-prob').textContent = `${pct}%`;
+    document.getElementById('metric-prob').style.color =
+      risk === 'HIGH' ? 'var(--high)' : risk === 'MEDIUM' ? 'var(--medium)' : 'var(--low)';
+
+    // gauge
+    const gaugeFill = document.getElementById('gauge-fill');
+    gaugeFill.style.width = '0%';
+    gaugeFill.className = `gauge-fill gauge-fill-${risk.toLowerCase()}`;
+    setTimeout(() => { gaugeFill.style.width = `${Math.min(prob * 100, 100)}%`; }, 30);
+
+    // risk badge
+    const badge = document.getElementById('risk-badge');
+    const dot   = document.getElementById('risk-dot');
+    badge.className = `risk-badge risk-${risk}`;
+    dot.className   = `risk-dot risk-dot-${risk}`;
+    document.getElementById('risk-text').textContent = risk;
+
+    // threshold
+    document.getElementById('threshold-val').textContent = thresh.toFixed(2);
+
+    // tag
+    document.getElementById('result-tag').textContent = isFraud ? '⚠ Fraud Detected' : '✓ Legitimate';
+
+    showState('result');
+    document.getElementById('state-result').classList.add('fade-in');
+  }
+
+  // ── Form submit ───────────────────────────────────
+  document.getElementById('predict-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const btn     = document.getElementById('submit-btn');
+    const btnText = document.getElementById('btn-text');
+    btn.disabled  = true;
+    btnText.textContent = 'Analyzing…';
+    showState('loading');
+
+    const form    = e.target;
+    const payload = {};
+    const fields  = form.querySelectorAll('input[type="number"]');
+    for (const field of fields) {
+      const val = parseFloat(field.value);
+      if (isNaN(val)) {
+        showState('error');
+        document.getElementById('error-message').textContent =
+          `Field "${field.name}" has an invalid value. Please fill all fields.`;
+        btn.disabled  = false;
+        btnText.textContent = 'Analyze Transaction';
+        return;
+      }
+      payload[field.name] = val;
+    }
+
+    try {
+      const resp = await fetch('/predict', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || `HTTP ${resp.status}`);
+      }
+
+      const data = await resp.json();
+      renderResult(data);
+    } catch (err) {
+      showState('error');
+      document.getElementById('error-message').textContent =
+        err.message || 'Unexpected error. Is the API running?';
+      document.getElementById('result-tag').textContent = 'Error';
+    } finally {
+      btn.disabled  = false;
+      btnText.textContent = 'Analyze Transaction';
+    }
+  });
+
+  // ── Init ──────────────────────────────────────────
+  fillNormal();
+  showState('idle');
+</script>
+
+</body>
+</html>
